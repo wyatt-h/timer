@@ -418,7 +418,7 @@ export function ZoomTimer() {
           {LEGAL_LINKS.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={`${link.href}?from=zoom`}
               className="rounded-md px-2 py-2 transition-colors hover:text-violet-dark"
             >
               {link.label}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AppHeader } from "@/components/app-header";
 import { SiteFooter } from "@/components/site-footer";
+import { BackToZoom } from "@/components/legal/back-to-zoom";
 import { LEGAL, contactHref } from "@/lib/legal";
 
 /**
@@ -23,6 +24,7 @@ export function LegalPage({
     <main id="main" className="min-h-svh bg-paper">
       <AppHeader />
       <article className="mx-auto w-[min(720px,calc(100%-2.5rem))] py-12 sm:py-16">
+        <BackToZoom />
         <p className="mb-3 text-[12px] font-bold tracking-[0.16em] text-violet-dark uppercase">
           {eyebrow}
         </p>

@@ -77,7 +77,7 @@ export default function ZoomDocsPage() {
             <strong>Create Zoom code</strong> first.)
           </li>
           <li>In the Zoom meeting, open <strong>Apps</strong> in the toolbar and select <strong>{LEGAL.productName}</strong>.</li>
-          <li>Paste the code into <strong>Event Zoom code</strong> and select <strong>Connect</strong>. The event name and current speaker appear.</li>
+          <li>Paste the code into <strong>Zoom code</strong> and select <strong>Connect</strong>. The event name and current speaker appear.</li>
           <li>
             Select <strong>Sync to Zoom</strong>. Nothing is shown to the meeting until you do.
           </li>
@@ -141,7 +141,7 @@ export default function ZoomDocsPage() {
           <li>
             Your {LEGAL.productName} events are not deleted, because they belong to their event login
             name rather than to your Zoom account, and you can keep using them on the website. To
-            delete an event, open its control room and select <strong>Delete event</strong>, or email{" "}
+            delete an event, open its control room and select <strong>Delete this event</strong> and confirm, or email{" "}
             <ContactEmail />.
           </li>
           <li>You can add the app again at any time by following <a href="#add">Adding the app</a>.</li>

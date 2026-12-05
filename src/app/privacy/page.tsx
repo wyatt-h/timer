@@ -61,9 +61,10 @@ export default function PrivacyPage() {
             cookie and store a hash of its session token so the server can recognize you.
           </li>
           <li>
-            <strong>Rate-limit records.</strong> To slow down password guessing, we record failed and
-            attempted sign-ins as keyed hashes of the login name and your network address. Neither
-            the name nor the address can be recovered from these records.
+            <strong>Rate-limit records.</strong> To slow down password guessing and abuse, we record
+            sign-in, event-creation, and invitation attempts as keyed hashes of the login name and
+            your network address. Neither the name nor the address can be recovered from these
+            records.
           </li>
         </ul>
 
@@ -124,7 +125,10 @@ export default function PrivacyPage() {
           <li><strong>Events</strong> are kept until you delete them from the control room, or until you ask us to delete them.</li>
           <li><strong>Sign-in sessions</strong>{" "}expire after 30 days, or immediately when you sign out or change the event&apos;s password.</li>
           <li><strong>Invitation links</strong> expire after 24 hours.</li>
-          <li><strong>Rate-limit records</strong> are deleted automatically within about two hours.</li>
+          <li>
+            <strong>Rate-limit records</strong> older than two hours are pruned automatically each
+            time a new attempt is checked; they contain only the keyed hashes described above.
+          </li>
           <li><strong>Zoom tokens</strong> are never kept.</li>
         </ul>
       </section>

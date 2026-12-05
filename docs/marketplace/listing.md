@@ -113,7 +113,7 @@ Use the production app (production client ID). Allow about 10 minutes.
 ### C. Use the app in a meeting (Zoom desktop client)
 
 5. Start a meeting, open **Apps** in the toolbar, and select **Timer**. The panel
-   shows the Timer logo and an **Event Zoom code** field.
+   shows the Timer logo and a **Zoom code** field.
 6. Paste the code and select **Connect**. The event name and current speaker appear.
 7. Select **Sync to Zoom**. The panel says it is waiting for the timer to start.
 8. In the control room tab from step 3, select **Start timer**. Within about a
@@ -127,7 +127,7 @@ Use the production app (production client ID). Allow about 10 minutes.
     to Timer. Zoom sends `app_deauthorized` to `<site>/api/zoom/webhook`, which
     verifies the signature and returns 200. Timer stores no Zoom-linked data, so
     nothing is deleted; the event created in step 2 remains available on the
-    website and can be deleted from its control room (**Delete event**).
+    website and can be deleted from its control room (**Delete this event**, then confirm).
 11. Optionally re-add the app from the listing to confirm re-authorization works.
 
 ### Notes for reviewers

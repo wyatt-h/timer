@@ -5,6 +5,7 @@ import TermsPage from "@/app/terms/page";
 import SupportPage from "@/app/support/page";
 import ZoomDocsPage from "@/app/docs/zoom/page";
 import { SiteFooter } from "@/components/site-footer";
+import { BackToZoom } from "@/components/legal/back-to-zoom";
 import { LEGAL, legalTodos } from "@/lib/legal";
 
 describe("legal and support pages", () => {
@@ -61,5 +62,16 @@ describe("legal and support pages", () => {
   it("footer links to the product guide", () => {
     render(<SiteFooter />);
     expect(screen.getByRole("link", { name: "Product guide" })).toHaveAttribute("href", "/guide");
+  });
+
+  it("offers a way back to the Zoom panel only when opened from it", async () => {
+    window.history.replaceState(null, "", "/privacy?from=zoom");
+    const { unmount } = render(<BackToZoom />);
+    expect(await screen.findByRole("link", { name: "Back to Timer for Zoom" })).toHaveAttribute("href", "/zoom");
+    unmount();
+
+    window.history.replaceState(null, "", "/privacy");
+    render(<BackToZoom />);
+    expect(screen.queryByRole("link", { name: "Back to Timer for Zoom" })).not.toBeInTheDocument();
   });
 });
