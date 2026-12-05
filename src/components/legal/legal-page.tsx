@@ -41,7 +41,7 @@ export function LegalPage({
   );
 }
 
-/** The support address as a link, or the visible TODO placeholder. */
+/** The support address as a mailto link (or the placeholder text, if one is ever reintroduced). */
 export function ContactEmail() {
   const href = contactHref();
   return href ? <a href={href}>{LEGAL.contactEmail}</a> : <strong>{LEGAL.contactEmail}</strong>;

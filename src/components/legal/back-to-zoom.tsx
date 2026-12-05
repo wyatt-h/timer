@@ -2,9 +2,10 @@
 
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
+import { LEGAL } from "@/lib/legal";
 
 /**
- * Zoom's side panel has no back button, so a legal page opened from the Timer
+ * Zoom's side panel has no back button, so a legal page opened from the app's
  * panel (`?from=zoom`) offers the way back. Read after mount so the pages stay
  * static.
  */
@@ -22,7 +23,7 @@ export function BackToZoom() {
       className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-control border border-line bg-white px-4 text-[14px] font-semibold text-violet-dark transition-colors hover:bg-surface-hover"
     >
       <ArrowLeft size={15} aria-hidden />
-      Back to Timer for Zoom
+      Back to {LEGAL.productName} for Zoom
     </a>
   );
 }

@@ -5,7 +5,7 @@ import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "What Timer and its Zoom app collect, why, how long it is kept, and how to delete it.",
+  description: `What ${LEGAL.productName} and its Zoom app collect, why, how long it is kept, and how to delete it.`,
 };
 
 export default function PrivacyPage() {
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         <p>
           This policy explains what {LEGAL.productName} (the web app and its Zoom app) collects,
           how it is used, how long it is kept, and how you can have it deleted.{" "}
-          {LEGAL.productName}{" "}is operated by <strong>{LEGAL.ownerName}</strong>{" "}(&ldquo;we&rdquo;,
+          {LEGAL.productName}{" "}is operated by <strong>{LEGAL.ownerName}</strong>, an individual developer{" "}(&ldquo;we&rdquo;,
           &ldquo;us&rdquo;).
         </p>
       }
@@ -160,7 +160,7 @@ export default function PrivacyPage() {
 
       <section>
         <h2>Children</h2>
-        <p>Timer is not directed to children under 13, and we do not knowingly collect their data.</p>
+        <p>{LEGAL.productName}{" "}is not directed to children under 13, and we do not knowingly collect their data.</p>
       </section>
 
       <section>

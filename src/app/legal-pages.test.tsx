@@ -13,7 +13,7 @@ describe("legal and support pages", () => {
     ["Privacy Policy", PrivacyPage],
     ["Terms of Use", TermsPage],
     ["Support", SupportPage],
-    ["Timer for Zoom", ZoomDocsPage],
+    [`${LEGAL.productName} for Zoom`, ZoomDocsPage],
   ])("%s renders with the shared footer", (title, Page) => {
     render(<Page />);
     expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
@@ -54,9 +54,8 @@ describe("legal and support pages", () => {
     }
   });
 
-  it("keeps outstanding placeholders visible rather than invented", () => {
-    // When the owner fills these in, update this list — it documents what is left.
-    expect(legalTodos()).toEqual(["ownerName", "contactEmail", "governingLaw", "supportHours"]);
+  it("has no outstanding placeholders", () => {
+    expect(legalTodos()).toEqual([]);
   });
 
   it("footer links to the product guide", () => {
@@ -67,11 +66,31 @@ describe("legal and support pages", () => {
   it("offers a way back to the Zoom panel only when opened from it", async () => {
     window.history.replaceState(null, "", "/privacy?from=zoom");
     const { unmount } = render(<BackToZoom />);
-    expect(await screen.findByRole("link", { name: "Back to Timer for Zoom" })).toHaveAttribute("href", "/zoom");
+    expect(await screen.findByRole("link", { name: `Back to ${LEGAL.productName} for Zoom` })).toHaveAttribute("href", "/zoom");
     unmount();
 
     window.history.replaceState(null, "", "/privacy");
     render(<BackToZoom />);
-    expect(screen.queryByRole("link", { name: "Back to Timer for Zoom" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: `Back to ${LEGAL.productName} for Zoom` })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["privacy", PrivacyPage],
+    ["terms", TermsPage],
+    ["support", SupportPage],
+    ["Zoom docs", ZoomDocsPage],
+  ])("the %s page renders no TODO text and links the contact email", (_, Page) => {
+    render(<Page />);
+    expect(document.body.textContent).not.toMatch(/TODO/i);
+    for (const link of screen.queryAllByRole("link", { name: LEGAL.contactEmail })) {
+      expect(link).toHaveAttribute("href", `mailto:${LEGAL.contactEmail}`);
+    }
+  });
+
+  it("states the governing law and names the app consistently in the terms", () => {
+    render(<TermsPage />);
+    const text = document.body.textContent ?? "";
+    expect(text).toContain(`governed by the laws of ${LEGAL.governingLaw}`);
+    expect(text).toContain(`${LEGAL.productName} Zoom app`);
   });
 });

@@ -5,7 +5,7 @@ import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "The terms for using Timer and its Zoom app.",
+  description: `The terms for using ${LEGAL.productName} and its Zoom app.`,
 };
 
 export default function TermsPage() {
@@ -18,7 +18,7 @@ export default function TermsPage() {
         <p>
           These terms govern your use of {LEGAL.productName}, including the website and the{" "}
           {LEGAL.productName}{" "}Zoom app (together, the &ldquo;Service&rdquo;), operated by{" "}
-          <strong>{owner}</strong>{" "}(&ldquo;we&rdquo;, &ldquo;us&rdquo;). By using the Service you
+          <strong>{owner}</strong>, an individual developer{" "}(&ldquo;we&rdquo;, &ldquo;us&rdquo;). By using the Service you
           agree to these terms.
         </p>
       }

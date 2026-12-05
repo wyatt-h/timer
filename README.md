@@ -314,8 +314,8 @@ a client or context cannot support them.
 
 `/privacy`, `/terms`, `/support`, and `/docs/zoom` are linked from the site footer
 and the Zoom panel. The owner name, contact email, governing law, and support hours
-are single constants in `src/lib/legal.ts`; any still marked `TODO` must be filled
-in before submitting the app for review.
+are single constants in `src/lib/legal.ts`, so every page states them identically.
+A test fails if any of them is a `TODO` placeholder or if `TODO` text renders.
 
 ## Controller API
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LEGAL_LINKS } from "@/lib/legal";
+import { LEGAL, LEGAL_LINKS } from "@/lib/legal";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,7 +14,7 @@ export function SiteFooter({ className }: { className?: string }) {
         className,
       )}
     >
-      <span>Timer</span>
+      <span>{LEGAL.productName}</span>
       <nav aria-label="Legal and support" className="flex flex-wrap items-center gap-x-1">
         <Link href="/guide" className="rounded-md px-2 py-2 transition-colors hover:text-violet-dark">
           Product guide

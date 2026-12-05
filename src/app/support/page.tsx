@@ -5,7 +5,7 @@ import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Support",
-  description: "How to get help with Timer and its Zoom app, support hours, and response times.",
+  description: `How to get help with ${LEGAL.productName} and its Zoom app, support hours, and response times.`,
 };
 
 export default function SupportPage() {

@@ -5,14 +5,14 @@ import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Zoom app documentation",
-  description: "How to add the Timer Zoom app, show a speaker countdown in a meeting, troubleshoot it, and remove it.",
+  description: `How to add the ${LEGAL.productName} Zoom app, show a speaker countdown in a meeting, troubleshoot it, and remove it.`,
 };
 
 export default function ZoomDocsPage() {
   return (
     <LegalPage
       eyebrow="Documentation"
-      title="Timer for Zoom"
+      title={`${LEGAL.productName} for Zoom`}
       intro={
         <p>
           The {LEGAL.productName}{" "}Zoom app shows your event&apos;s live speaker countdown to everyone
