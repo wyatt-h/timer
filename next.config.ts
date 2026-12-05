@@ -1,13 +1,13 @@
 import type { NextConfig } from "next";
 
 /*
- * Zoom loads /zoom inside its own webview, so that response carries the security
- * headers Zoom expects of an app's Home URL. The policy is scoped to /zoom
- * rather than applied globally: the rest of the application is unchanged, and a
- * mistake here cannot take the control room or an audience display down.
+ * One set of security headers for every route. Zoom requires them on the app's
+ * Home URL (/zoom), and Marketplace review checks the rest of the site too —
+ * the privacy, terms, support, and docs pages open inside Zoom's in-client
+ * browser as well.
  *
  * Framing is deliberately not restricted — Zoom's client must be able to embed
- * this page — so no `frame-ancestors` or `X-Frame-Options` is sent.
+ * these pages — so no `frame-ancestors` or `X-Frame-Options` is sent.
  */
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
 
@@ -31,7 +31,7 @@ const contentSecurityPolicy = [
   "object-src 'none'",
 ].join("; ");
 
-const zoomHeaders = [
+export const securityHeaders = [
   /*
    * Only sent when the Supabase origin is known at build time. A policy written
    * without it would compile happily and then block every timer lookup at
@@ -43,11 +43,13 @@ const zoomHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Nothing here records audio, video, or location. Fullscreen and wake lock stay allowed.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/zoom", headers: zoomHeaders }];
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
 };
 
