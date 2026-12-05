@@ -5,11 +5,11 @@ import { GET } from "./route";
 const originalEnv = { ...process.env };
 
 beforeEach(() => {
-  process.env.NEXT_PUBLIC_SITE_URL = "https://timer-beryl-psi.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL = "https://timer.leadership1-jl.com";
   process.env.ZOOM_CLIENT_ID = "client-id";
   process.env.ZOOM_CLIENT_SECRET = "client-secret";
   process.env.ZOOM_REDIRECT_URI =
-    "https://timer-beryl-psi.vercel.app/api/zoom/callback";
+    "https://timer.leadership1-jl.com/api/zoom/callback";
 });
 
 afterEach(() => {
@@ -26,12 +26,12 @@ describe("Zoom OAuth callback", () => {
     );
 
     const response = await GET(
-      new Request("https://timer-beryl-psi.vercel.app/api/zoom/callback?code=one-time-code"),
+      new Request("https://timer.leadership1-jl.com/api/zoom/callback?code=one-time-code"),
     );
 
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe(
-      "https://timer-beryl-psi.vercel.app/zoom?installation=complete",
+      "https://timer.leadership1-jl.com/zoom?installation=complete",
     );
     expect(fetchMock).toHaveBeenCalledOnce();
 
@@ -45,14 +45,14 @@ describe("Zoom OAuth callback", () => {
     expect(init?.body?.toString()).toContain("grant_type=authorization_code");
     expect(init?.body?.toString()).toContain("code=one-time-code");
     expect(init?.body?.toString()).toContain(
-      "redirect_uri=https%3A%2F%2Ftimer-beryl-psi.vercel.app%2Fapi%2Fzoom%2Fcallback",
+      "redirect_uri=https%3A%2F%2Ftimer.leadership1-jl.com%2Fapi%2Fzoom%2Fcallback",
     );
   });
 
   it("does not contact Zoom when the user denies authorization", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch");
     const response = await GET(
-      new Request("https://timer-beryl-psi.vercel.app/api/zoom/callback?error=access_denied"),
+      new Request("https://timer.leadership1-jl.com/api/zoom/callback?error=access_denied"),
     );
 
     expect(response.status).toBe(303);
@@ -62,7 +62,7 @@ describe("Zoom OAuth callback", () => {
 
   it("rejects a callback without a code", async () => {
     const response = await GET(
-      new Request("https://timer-beryl-psi.vercel.app/api/zoom/callback"),
+      new Request("https://timer.leadership1-jl.com/api/zoom/callback"),
     );
     expect(response.status).toBe(400);
   });

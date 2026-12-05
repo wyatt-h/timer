@@ -169,8 +169,11 @@ Import the GitHub repository into Vercel and add:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY` — server-only, for Production and Preview
+- `ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET`, `ZOOM_REDIRECT_URI` — Zoom production OAuth credentials
+- `ZOOM_WEBHOOK_SECRET_TOKEN` — server-only, the Zoom app's Secret Token for `/api/zoom/webhook`
 
-Set `NEXT_PUBLIC_SITE_URL` to the production URL. Vercel detects the Next.js application automatically.
+Set `NEXT_PUBLIC_SITE_URL` to the production URL, `https://timer.leadership1-jl.com`,
+and `ZOOM_REDIRECT_URI` to `https://timer.leadership1-jl.com/api/zoom/callback`. Vercel detects the Next.js application automatically.
 
 Apply the database migration **before** the deployment that needs it. The
 controller routes call database functions that do not exist beforehand, so
@@ -229,30 +232,61 @@ than a speaker label. Every participant sees it without installing anything. Onl
 the operator installs the app. The application and its Supabase data remain
 authoritative; the Zoom page never writes to them.
 
-For production installation, set the Zoom Marketplace OAuth Redirect URL to
-`https://timer-beryl-psi.vercel.app/api/zoom/callback` and configure
-`ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET`, and `ZOOM_REDIRECT_URI` in Vercel using
-the app's production credentials. The callback exchanges Zoom's one-time code,
-does not retain the resulting tokens because this app does not call Zoom REST
-APIs, and redirects the installer to `/zoom`.
+Production runs at `https://timer.leadership1-jl.com`. Every URL below is derived
+from `NEXT_PUBLIC_SITE_URL` and `ZOOM_REDIRECT_URI`; nothing in code hard-codes the
+domain.
+
+### OAuth and data
+
+The app is a user-managed General App that uses Zoom's standard OAuth install.
+`GET /api/zoom/callback` exchanges Zoom's one-time code with `ZOOM_CLIENT_ID` and
+`ZOOM_CLIENT_SECRET`, then **discards the access and refresh tokens** — the timer
+uses only the in-client Zoom Apps SDK and never calls Zoom's REST API — and
+redirects the installer to `/zoom?installation=complete|denied|failed`.
+
+Nothing is stored against a Zoom user or account: no tokens, user IDs, account IDs,
+or meeting data. `events.zoom_token` is a pairing code owned by a Timer event, not
+by a Zoom identity.
+
+`POST /api/zoom/webhook` receives Zoom event notifications, signed with
+`ZOOM_WEBHOOK_SECRET_TOKEN`:
+
+- verifies `x-zm-signature` = `v0=` + HMAC-SHA256(secret, `v0:{x-zm-request-timestamp}:{raw body}`)
+  with a timing-safe compare, and refuses timestamps more than 5 minutes off;
+- answers `endpoint.url_validation` with `encryptedToken` = hex HMAC-SHA256(secret,
+  `plainToken`) — only after the challenge's own signature verifies, since an
+  unsigned challenge would let anyone obtain valid signatures;
+- on `app_deauthorized`, logs receipt and returns 200. There is no Zoom-linked data
+  to delete; Timer events are unaffected because they belong to their login name.
 
 ### Connect an event
 
-1. Open the event's control room and press **Create Zoom code**, then copy the code.
-2. Open the Timer app inside a Zoom meeting and paste the code.
+1. Open the event's control room and copy its **Zoom code** (older events show **Create Zoom code** first).
+2. Open the Timer app inside a Zoom meeting and paste the code, then press **Connect**.
 3. Press **Sync to Zoom**. Nothing reaches the meeting until this is pressed.
 4. The indicator appears when the timer is running, and follows pause, resume, time adjustments, speaker changes, and the end of the event.
 
-Press **Stop sharing timer** to retract it.
+Press **Stop sharing timer** to retract it. User-facing instructions, including
+removal, are at `/docs/zoom`.
 
-### Marketplace configuration
+### Marketplace configuration (production)
 
-Build a **user-managed General App** in the Development environment:
+Use the app's **Production** credentials and these values, with `<site>` =
+`https://timer.leadership1-jl.com`:
 
-1. `Features → Surface`: enable **Meetings**.
-2. Home URL: `https://<your-domain>/zoom`.
-3. Domain Allow List: `<your-domain>` and `<project-ref>.supabase.co`.
-4. Enable the **Zoom App SDK** and add exactly these APIs and events:
+| Portal field | Value |
+|---|---|
+| OAuth Redirect URL and OAuth Allow List | `<site>/api/zoom/callback` |
+| Home URL | `<site>/zoom` |
+| Domain Allow List | `timer.leadership1-jl.com` and `<project-ref>.supabase.co` |
+| Event Subscriptions → endpoint (event `app_deauthorized`) | `<site>/api/zoom/webhook` |
+| Privacy Policy | `<site>/privacy` |
+| Terms of Use | `<site>/terms` |
+| Support | `<site>/support` |
+| Documentation | `<site>/docs/zoom` |
+
+Under `Features → Surface` enable **Meetings**, and under the Zoom App SDK add
+exactly these APIs and events:
 
 ```text
 getRunningContext
@@ -267,9 +301,21 @@ onRemoveDynamicIndicator
 onExtendDynamicIndicator
 ```
 
-5. Install with `Development → Local Test`, signed in as the same account as the desktop client.
+Listing copy, scope justifications, screenshots, and the reviewer test plan live in
+`docs/marketplace/`. Regenerate the screenshots with `npm run marketplace:screenshots`.
 
-No Zoom OAuth flow, REST scope, client ID, or client secret is used, so none is stored in this project. Dynamic indicators need a Zoom desktop client from 5.17.5; the page reports it when a client or context cannot support them.
+To try an unpublished build, `Local Test → Add App` installs it for the signed-in
+developer account only; it uses the same URLs above.
+
+Dynamic indicators need a Zoom desktop client from 5.17.5; the page reports it when
+a client or context cannot support them.
+
+### Legal and support pages
+
+`/privacy`, `/terms`, `/support`, and `/docs/zoom` are linked from the site footer
+and the Zoom panel. The owner name, contact email, governing law, and support hours
+are single constants in `src/lib/legal.ts`; any still marked `TODO` must be filled
+in before submitting the app for review.
 
 ## Controller API
 
