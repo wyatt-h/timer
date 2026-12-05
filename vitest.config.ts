@@ -9,6 +9,12 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    /*
+     * Node 25+ ships its own global `localStorage`, which shadows jsdom's and is
+     * undefined without a backing file. Turning it off lets jsdom's storage show
+     * through; on Node 22 (the deployed runtime) the flag changes nothing.
+     */
+    execArgv: ["--no-experimental-webstorage"],
   },
   resolve: {
     alias: {

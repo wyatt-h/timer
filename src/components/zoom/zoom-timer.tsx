@@ -29,6 +29,7 @@ import {
 import { formatZoomToken, isZoomToken, normalizeZoomToken } from "@/lib/zoom/token";
 import { useZoomIndicator } from "@/lib/zoom/use-zoom-indicator";
 import { cn } from "@/lib/utils";
+import { LEGAL_LINKS } from "@/lib/legal";
 
 /*
  * Zoom's meeting webview may not share storage with the operator's browser, so
@@ -412,6 +413,18 @@ export function ZoomTimer() {
             </Button>
           </div>
         </Card>
+
+        <nav aria-label="Help and legal" className="flex flex-wrap justify-center gap-x-1 text-[12px] text-text-subtle">
+          {LEGAL_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="rounded-md px-2 py-2 transition-colors hover:text-violet-dark"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
       </div>
     </main>
   );

@@ -8,6 +8,7 @@ import { ContextHelp } from "@/components/context-help";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { ImportDialog } from "@/components/import-dialog";
+import { SiteFooter } from "@/components/site-footer";
 import { ImportCredentialsPanel } from "@/components/event-access/import-credentials-panel";
 import { OpenEventForm } from "@/components/event-access/open-event-form";
 import { listRecentEvents, type RecentEvent } from "@/lib/event-auth/local-events";
@@ -170,10 +171,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="flex min-h-[62px] w-full items-center justify-between gap-4 text-[12px] text-text-subtle">
-        <span>Timer</span>
-        <Link href="/guide" className="transition-colors hover:text-violet-dark">Product guide</Link>
-      </footer>
+      <SiteFooter className="min-h-[62px]" />
 
       <ImportDialog
         open={importing}
