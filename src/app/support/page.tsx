@@ -13,7 +13,7 @@ export default function SupportPage() {
     <LegalPage
       eyebrow="Help"
       title="Support"
-      intro={<p>We&apos;re here to help with {LEGAL.productName} and its Zoom app.</p>}
+      intro={<p>We&apos;re here to help with {LEGAL.productName}{" "}and its Zoom app.</p>}
     >
       <section>
         <h2>Contact us</h2>
@@ -55,8 +55,8 @@ export default function SupportPage() {
       <section>
         <h2>Privacy and data requests</h2>
         <p>
-          To ask about or delete data, email <ContactEmail /> with the subject &ldquo;Privacy
-          request&rdquo;. See the <Link href="/privacy">Privacy Policy</Link> for what we store.
+          To ask about or delete data, email <ContactEmail />{" "}with the subject &ldquo;Privacy
+          request&rdquo;. See the <Link href="/privacy">Privacy Policy</Link>{" "}for what we store.
         </p>
       </section>
     </LegalPage>

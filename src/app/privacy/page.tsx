@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         <p>
           This policy explains what {LEGAL.productName} (the web app and its Zoom app) collects,
           how it is used, how long it is kept, and how you can have it deleted.{" "}
-          {LEGAL.productName} is operated by <strong>{LEGAL.ownerName}</strong> (&ldquo;we&rdquo;,
+          {LEGAL.productName}{" "}is operated by <strong>{LEGAL.ownerName}</strong>{" "}(&ldquo;we&rdquo;,
           &ldquo;us&rdquo;).
         </p>
       }
@@ -122,7 +122,7 @@ export default function PrivacyPage() {
         <h2>How long we keep it</h2>
         <ul>
           <li><strong>Events</strong> are kept until you delete them from the control room, or until you ask us to delete them.</li>
-          <li><strong>Sign-in sessions</strong> expire after 30 days, or immediately when you sign out or change the event&apos;s password.</li>
+          <li><strong>Sign-in sessions</strong>{" "}expire after 30 days, or immediately when you sign out or change the event&apos;s password.</li>
           <li><strong>Invitation links</strong> expire after 24 hours.</li>
           <li><strong>Rate-limit records</strong> are deleted automatically within about two hours.</li>
           <li><strong>Zoom tokens</strong> are never kept.</li>

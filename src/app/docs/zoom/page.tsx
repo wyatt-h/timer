@@ -15,7 +15,7 @@ export default function ZoomDocsPage() {
       title="Timer for Zoom"
       intro={
         <p>
-          The {LEGAL.productName} Zoom app shows your event&apos;s live speaker countdown to everyone
+          The {LEGAL.productName}{" "}Zoom app shows your event&apos;s live speaker countdown to everyone
           in a Zoom meeting, as a small timer indicator. Only the person running the timer installs
           the app; participants see the countdown without installing anything.
         </p>
@@ -72,7 +72,7 @@ export default function ZoomDocsPage() {
         <h3>Show the countdown in your meeting</h3>
         <ol>
           <li>
-            In the event&apos;s control room on the {LEGAL.productName} website, find{" "}
+            In the event&apos;s control room on the {LEGAL.productName}{" "}website, find{" "}
             <strong>Zoom code</strong> and select the copy button. (Older events show{" "}
             <strong>Create Zoom code</strong> first.)
           </li>
@@ -97,7 +97,7 @@ export default function ZoomDocsPage() {
         <ul>
           <li><strong>Online conferences and webinars:</strong> every speaker sees how much time they have left without a shared screen.</li>
           <li><strong>Panels:</strong> per-panelist and overall panel time, run by one moderator or producer.</li>
-          <li><strong>Hybrid events:</strong> the same timer runs on the room&apos;s display and in the Zoom meeting at once.</li>
+          <li><strong>Hybrid events:</strong>{" "}the same timer runs on the room&apos;s display and in the Zoom meeting at once.</li>
         </ul>
 
         <h3>What the app can and cannot see</h3>
@@ -111,10 +111,10 @@ export default function ZoomDocsPage() {
       <section id="troubleshooting">
         <h2>Troubleshooting</h2>
         <ul>
-          <li><strong>&ldquo;Browser preview&rdquo;</strong> — the page was opened in a regular browser. Open it from the Apps tab inside a Zoom meeting.</li>
-          <li><strong>&ldquo;Not in a meeting&rdquo;</strong> — join a meeting or webinar first, then open the app again.</li>
-          <li><strong>&ldquo;Client unsupported&rdquo;</strong> — update the Zoom desktop client to 5.17.5 or later.</li>
-          <li><strong>&ldquo;Code not recognised&rdquo;</strong> — copy the code again from the event&apos;s control room; codes are ten characters (letters and numbers).</li>
+          <li><strong>&ldquo;Browser preview&rdquo;</strong>{" "}— the page was opened in a regular browser. Open it from the Apps tab inside a Zoom meeting.</li>
+          <li><strong>&ldquo;Not in a meeting&rdquo;</strong>{" "}— join a meeting or webinar first, then open the app again.</li>
+          <li><strong>&ldquo;Client unsupported&rdquo;</strong>{" "}— update the Zoom desktop client to 5.17.5 or later.</li>
+          <li><strong>&ldquo;Code not recognised&rdquo;</strong>{" "}— copy the code again from the event&apos;s control room; codes are ten characters (letters and numbers).</li>
           <li><strong>The countdown does not appear</strong> — make sure you selected <strong>Sync to Zoom</strong> and that the timer is running; the indicator appears only while it runs.</li>
           <li><strong>The app is missing from Apps</strong> — confirm it is listed under <em>Manage → Added Apps</em> in the Marketplace, and that your Zoom admin allows Zoom Apps.</li>
         </ul>

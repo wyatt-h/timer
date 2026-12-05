@@ -17,8 +17,8 @@ export default function TermsPage() {
       intro={
         <p>
           These terms govern your use of {LEGAL.productName}, including the website and the{" "}
-          {LEGAL.productName} Zoom app (together, the &ldquo;Service&rdquo;), operated by{" "}
-          <strong>{owner}</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;). By using the Service you
+          {LEGAL.productName}{" "}Zoom app (together, the &ldquo;Service&rdquo;), operated by{" "}
+          <strong>{owner}</strong>{" "}(&ldquo;we&rdquo;, &ldquo;us&rdquo;). By using the Service you
           agree to these terms.
         </p>
       }
