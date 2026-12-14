@@ -731,7 +731,7 @@ checks(sort_key, area, check_name, ok, failure_status, details) as (
     450, 'data', 'rate-limit rows contain hashes only',
     not exists (
       select 1 from public.event_auth_attempts
-      where scope not in ('login', 'create', 'invite')
+      where scope not in ('login', 'create', 'invite', 'register', 'name_check')
          or identifier_hash !~ '^[0-9a-f]{64}$'
          or address_hash !~ '^[0-9a-f]{64}$'
     ),
