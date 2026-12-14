@@ -67,7 +67,19 @@ import {
   MAX_OVERTIME_SECONDS,
   readTimerClock,
 } from "@/lib/timer-clock";
-import type { AgendaItem, TimerEvent, RuntimeState, Speaker, TimerSegment } from "@/lib/types";
+import {
+  adjustTimer,
+  endEventRun,
+  jumpToSegment,
+  panelistTimingIsLocked,
+  remainingHostTransitionSeconds,
+  resetCurrentSegment,
+  speakerPatchForItem,
+  startEventRun,
+  togglePanelTimer as togglePanelTimerAction,
+  toggleSpeakerTimer as toggleSpeakerTimerAction,
+} from "@/lib/timer-actions";
+import type { AgendaItem, TimerEvent, Speaker, TimerSegment } from "@/lib/types";
 
 type AdjustmentFeedback = {
   id: number;
@@ -87,39 +99,6 @@ function adjustmentMessage(seconds: number, target: "speaker" | "panel") {
   } the ${target} timer.`;
 }
 
-export function panelistTimingIsLocked(
-  flatSpeakerIndex: number,
-  currentSegmentIndex: number,
-) {
-  return flatSpeakerIndex <= currentSegmentIndex;
-}
-
-/** Host transitions happen between agenda items, never between panelists. */
-export function remainingHostTransitionSeconds(
-  agenda: AgendaItem[],
-  currentAgendaItemId: string,
-  secondsPerTransition: number,
-) {
-  const currentIndex = agenda.findIndex((item) => item.id === currentAgendaItemId);
-  if (currentIndex < 0) return 0;
-  return Math.max(0, agenda.length - currentIndex - 1) * Math.max(0, secondsPerTransition);
-}
-
-export function speakerPatchForItem(
-  item: AgendaItem,
-  speakerId: string,
-  patch: Partial<Speaker>,
-): Partial<AgendaItem> {
-  return {
-    speakers: item.speakers.map((speaker) =>
-      speaker.id === speakerId ? { ...speaker, ...patch } : speaker,
-    ),
-    ...(item.kind === "single" && typeof patch.durationSeconds === "number"
-      ? { durationSeconds: patch.durationSeconds }
-      : {}),
-  };
-}
-
 function DurationReadout({
   seconds,
   label,
@@ -136,100 +115,6 @@ function DurationReadout({
       <span className="text-[12px] text-text-subtle">min</span>
     </span>
   );
-}
-
-export function speakerTimerTogglePatch({
-  runtime,
-  speakerDuration,
-  panelDuration,
-  isPanel,
-  now = Date.now(),
-}: {
-  runtime: RuntimeState;
-  speakerDuration: number;
-  panelDuration: number;
-  isPanel: boolean;
-  now?: number;
-}): Partial<RuntimeState> {
-  if (runtime.status === "running") {
-    return {
-      status: "paused",
-      remainingSeconds: readTimerClock(
-        runtime.status,
-        runtime.endsAt,
-        runtime.remainingSeconds,
-        now,
-      ).remainingSeconds,
-      endsAt: null,
-    };
-  }
-
-  const speakerSeconds =
-    runtime.status === "ended" ? speakerDuration : runtime.remainingSeconds;
-  const patch: Partial<RuntimeState> = {
-    status: "running",
-    remainingSeconds: speakerSeconds,
-    endsAt: now + speakerSeconds * 1000,
-  };
-
-  if (isPanel && runtime.panelStatus !== "running") {
-    const panelSeconds =
-      runtime.panelStatus === "ended"
-        ? panelDuration
-        : runtime.panelRemainingSeconds ?? panelDuration;
-    patch.panelStatus = "running";
-    patch.panelRemainingSeconds = panelSeconds;
-    patch.panelEndsAt = now + panelSeconds * 1000;
-  }
-
-  return patch;
-}
-
-export function panelTimerTogglePatch({
-  runtime,
-  panelDuration,
-  now = Date.now(),
-}: {
-  runtime: RuntimeState;
-  panelDuration: number;
-  now?: number;
-}): Partial<RuntimeState> {
-  const panelStatus = runtime.panelStatus ?? "ready";
-  if (panelStatus === "running") {
-    const patch: Partial<RuntimeState> = {
-      panelStatus: "paused",
-      panelRemainingSeconds: readTimerClock(
-        panelStatus,
-        runtime.panelEndsAt,
-        runtime.panelRemainingSeconds ?? panelDuration,
-        now,
-      ).remainingSeconds,
-      panelEndsAt: null,
-    };
-
-    if (runtime.status === "running") {
-      patch.status = "paused";
-      patch.remainingSeconds = readTimerClock(
-        runtime.status,
-        runtime.endsAt,
-        runtime.remainingSeconds,
-        now,
-      ).remainingSeconds;
-      patch.endsAt = null;
-    }
-
-    return patch;
-  }
-
-  const panelSeconds =
-    panelStatus === "ended"
-      ? panelDuration
-      : runtime.panelRemainingSeconds ?? panelDuration;
-  return {
-    panelStatus: "running",
-    panelRemainingSeconds: panelSeconds,
-    panelEndsAt: now + panelSeconds * 1000,
-  };
 }
 
 export function ControlRoom() {
@@ -532,14 +417,6 @@ export function LiveConsole({
 
   const mutateEvent = update;
 
-  function setRuntime(patch: Partial<RuntimeState>, eventPatch?: Partial<TimerEvent>) {
-    mutateEvent((currentEvent) => ({
-      ...currentEvent,
-      ...eventPatch,
-      runtime: { ...currentEvent.runtime, ...patch, updatedAt: Date.now() },
-    }));
-  }
-
   /*
    * The shared clock freezes without a browser write, so audience and Zoom views
    * are safe even while the controller is closed. When a controller is present,
@@ -574,65 +451,17 @@ export function LiveConsole({
   }, [mutateEvent, panelAutoStopped, runtime.panelStatus, runtime.status, speakerAutoStopped]);
 
   function toggleSpeakerTimer() {
-    setRuntime(
-      speakerTimerTogglePatch({
-        runtime,
-        speakerDuration: current.durationSeconds,
-        panelDuration: currentItem.durationSeconds,
-        isPanel,
-      }),
-      runtime.status === "running" ? undefined : { status: "live" },
-    );
+    mutateEvent((currentEvent) => toggleSpeakerTimerAction(currentEvent));
   }
 
   function togglePanelTimer() {
-    setRuntime(
-      panelTimerTogglePatch({
-        runtime,
-        panelDuration: currentItem.durationSeconds,
-      }),
-      runtime.panelStatus === "running" ? undefined : { status: "live" },
-    );
+    mutateEvent((currentEvent) => togglePanelTimerAction(currentEvent));
   }
 
-  /**
-   * Move to another part. The speaker timer always lands paused so the
-   * operator decides when the next person actually begins, but a panel total
-   * that is already running keeps running — the room's overall clock does not
-   * stop just because the microphone changed hands.
-   */
+  /** See `jumpToSegment`: blocked while an agenda edit is unsaved. */
   function handleJumpTo(targetIndex: number) {
     if (agendaDirty) return;
-    const safeIndex = Math.max(0, Math.min(segments.length - 1, targetIndex));
-    const target = segments[safeIndex];
-    const targetItem = event.agenda.find((item) => item.id === target.agendaItemId);
-    if (!targetItem) return;
-    const stayingInPanel = targetItem.id === currentItem.id && targetItem.kind === "panel";
-
-    setRuntime({
-      status: "paused",
-      segmentIndex: safeIndex,
-      remainingSeconds: target.durationSeconds,
-      endsAt: null,
-      panelStatus:
-        targetItem.kind !== "panel"
-          ? null
-          : stayingInPanel
-            ? runtime.panelStatus ?? "ready"
-            : "ready",
-      panelRemainingSeconds:
-        targetItem.kind !== "panel"
-          ? null
-          : stayingInPanel
-            ? readTimerClock(
-                runtime.panelStatus ?? undefined,
-                runtime.panelEndsAt,
-                runtime.panelRemainingSeconds ?? currentItem.durationSeconds,
-              ).remainingSeconds
-            : targetItem.durationSeconds,
-      panelEndsAt:
-        targetItem.kind === "panel" && stayingInPanel ? runtime.panelEndsAt ?? null : null,
-    });
+    mutateEvent((currentEvent) => jumpToSegment(currentEvent, targetIndex));
   }
 
   function adjust(seconds: number, panel = false) {
@@ -644,26 +473,7 @@ export function LiveConsole({
       direction: seconds > 0 ? "added" : "removed",
       message: adjustmentMessage(seconds, target),
     });
-    if (panel) {
-      const adjusted =
-        readTimerClock(
-          runtime.panelStatus ?? undefined,
-          runtime.panelEndsAt,
-          runtime.panelRemainingSeconds,
-        ).remainingSeconds + seconds;
-      setRuntime({
-        panelRemainingSeconds: adjusted,
-        panelEndsAt: runtime.panelStatus === "running" ? Date.now() + adjusted * 1000 : null,
-      });
-    } else {
-      const adjusted =
-        readTimerClock(runtime.status, runtime.endsAt, runtime.remainingSeconds).remainingSeconds +
-        seconds;
-      setRuntime({
-        remainingSeconds: adjusted,
-        endsAt: runtime.status === "running" ? Date.now() + adjusted * 1000 : null,
-      });
-    }
+    mutateEvent((currentEvent) => adjustTimer(currentEvent, seconds, panel));
   }
 
   /**
@@ -680,46 +490,16 @@ export function LiveConsole({
   const adjustPanel = (seconds: number) => adjust(seconds, true);
 
   function resetCurrent() {
-    setRuntime({
-      status: "paused",
-      remainingSeconds: current.durationSeconds,
-      endsAt: null,
-      panelStatus: isPanel ? "ready" : null,
-      panelRemainingSeconds: isPanel ? currentItem.durationSeconds : null,
-      panelEndsAt: null,
-    });
+    mutateEvent((currentEvent) => resetCurrentSegment(currentEvent));
   }
 
   function endEvent() {
     setConfirmingEnd(false);
-    setRuntime(
-      {
-        status: "ended",
-        remainingSeconds: 0,
-        endsAt: null,
-        panelStatus: isPanel ? "ended" : null,
-        panelRemainingSeconds: isPanel ? 0 : null,
-        panelEndsAt: null,
-      },
-      { status: "completed" },
-    );
+    mutateEvent((currentEvent) => endEventRun(currentEvent));
   }
 
   function startEvent() {
-    const firstItem = event.agenda[0];
-    const firstSegment = segments[0];
-    setRuntime(
-      {
-        status: "ready",
-        segmentIndex: 0,
-        remainingSeconds: firstSegment.durationSeconds,
-        endsAt: null,
-        panelStatus: firstItem.kind === "panel" ? "ready" : null,
-        panelRemainingSeconds: firstItem.kind === "panel" ? firstItem.durationSeconds : null,
-        panelEndsAt: null,
-      },
-      { status: "live" },
-    );
+    mutateEvent((currentEvent) => startEventRun(currentEvent));
   }
 
   function editAgenda(updater: (agenda: AgendaItem[]) => AgendaItem[]) {

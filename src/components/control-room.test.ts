@@ -5,7 +5,7 @@ import {
   remainingHostTransitionSeconds,
   speakerPatchForItem,
   speakerTimerTogglePatch,
-} from "@/components/control-room";
+} from "@/lib/timer-actions";
 import type { AgendaItem, RuntimeState } from "@/lib/types";
 
 const NOW = 1_000_000;
