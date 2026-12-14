@@ -16,8 +16,9 @@ afterEach(() => {
 describe("security headers", () => {
   it("apply to every route, including /zoom and the legal pages", async () => {
     const { rules } = await loadConfig("https://example-ref.supabase.co");
-    expect(rules).toHaveLength(1);
     expect(rules[0].source).toBe("/:path*");
+    // The only other rule forbids framing the MCP Connect page.
+    expect(rules.slice(1).map((rule) => rule.source)).toEqual(["/oauth/:path*"]);
   });
 
   it("send HSTS, nosniff, referrer policy, and a Zoom-compatible CSP", async () => {

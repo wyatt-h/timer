@@ -49,7 +49,34 @@ export const securityHeaders = [
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      /*
+       * The MCP Connect page grants access to events, so unlike the rest of the
+       * site it must never be framed: a framed copy could be used to trick
+       * someone into connecting an app they did not choose.
+       */
+      {
+        source: "/oauth/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        ],
+      },
+    ];
+  },
+  /* OAuth discovery for the MCP connector lives under /api so it is a plain route. */
+  async rewrites() {
+    return [
+      {
+        source: "/.well-known/oauth-authorization-server/:path*",
+        destination: "/api/oauth/metadata/authorization-server",
+      },
+      {
+        source: "/.well-known/oauth-protected-resource/:path*",
+        destination: "/api/oauth/metadata/protected-resource",
+      },
+    ];
   },
 };
 
