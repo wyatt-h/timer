@@ -1,4 +1,4 @@
-import { makeEvent } from "@/lib/store";
+import { makeEvent } from "@/lib/event-factory";
 import type { AgendaItem, TimerEvent, Speaker } from "@/lib/types";
 
 type CsvRow = Record<string, string>;

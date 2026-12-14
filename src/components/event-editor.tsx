@@ -19,7 +19,7 @@ import { ControllerSignInGate } from "@/components/event-access/controller-sign-
 import { SaveStatusBadge } from "@/components/event-access/save-status-badge";
 import type { MaterialTextFieldElement } from "@/components/material-outlined-field";
 import { formatDuration } from "@/lib/format";
-import { makeEvent } from "@/lib/store";
+import { makeEvent } from "@/lib/event-factory";
 import { useControllerEvent } from "@/lib/controller/use-controller-event";
 import { createControllerEvent } from "@/lib/event-auth/client";
 import { rememberEvent } from "@/lib/event-auth/local-events";

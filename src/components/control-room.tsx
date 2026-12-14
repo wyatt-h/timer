@@ -51,7 +51,7 @@ import {
   panelLabel,
   timerTone,
 } from "@/lib/format";
-import { makeAgendaItem } from "@/lib/store";
+import { makeAgendaItem } from "@/lib/event-factory";
 import {
   useControllerEvent,
   type ConflictResolution,
