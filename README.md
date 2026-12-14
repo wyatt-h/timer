@@ -152,6 +152,41 @@ run while any legacy event row exists rather than orphaning it. See
 `docs/event-controller-auth-migration.md`.
 
 
+## MCP connector
+
+Timer is also a remote MCP server at `/api/mcp`, so Claude (or any MCP client)
+can run events through chat: create and edit events and agendas, sign in, run
+the live timer, and fetch the speaker view link, Zoom code and invite links.
+
+**Connect:** in Claude, add a custom connector with the URL
+`https://<your-domain>/api/mcp`. Claude opens the Connect page, which is one
+click; signing in to events there is optional. The connector can also sign in
+to an event, or create one, from the chat.
+
+**How access works:** the connector is an OAuth 2.1 public client (dynamic
+registration, PKCE S256, rotating refresh tokens). A connection holds events
+only through their login name and password, and each event it holds is an
+ordinary row in `event_sessions`. So connector access follows the browser's
+rules: it slides forward on use, lapses after 30 idle days, and ends when the
+event's password changes. Tokens, codes and sessions are stored only as SHA-256
+digests. The Connect page refuses to be framed.
+
+**Tools:** `list_events`, `check_login_name`, `create_event`,
+`import_events_csv`, `sign_in`, `sign_out`, `change_password`, `get_event`,
+`update_event`, `delete_event`, `add_speaker`, `add_panel`, `set_agenda`,
+`update_agenda_item`, `remove_agenda_item`, `move_agenda_item`, `add_panelist`,
+`update_panelist`, `remove_panelist`, `get_timer_status`, `start_event`,
+`start_timer`, `pause_timer`, `next_part`, `previous_part`, `next_agenda_item`,
+`jump_to`, `adjust_time`, `reset_current`, `end_event`, `set_sound`,
+`get_share_links`, `create_invite_link`, `revoke_invite_link`.
+
+Timer actions use the same functions as the control room
+(`src/lib/timer-actions.ts`) and save with the event's version. If another
+device saved first, the action is applied again on top of that save.
+
+**Deploy:** apply `supabase/migrations/20261213000000_mcp_connector.sql` before
+deploying the code that uses it.
+
 ## CSV event import
 
 Use **Import from CSV** on the home screen. A file can contain one event or several events grouped by `event_name`. Rows sharing an `item_order` value become a single agenda item, which is how a panel's panelists are grouped — without `item_order`, every row becomes its own item. Agenda items have no titles; they are identified by their speakers. Download `public/event-import-template.csv` for the supported columns and an example containing both a single speaker and a panel.
