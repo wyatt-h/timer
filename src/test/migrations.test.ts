@@ -42,6 +42,7 @@ const LOGIN_NAME_SLUG_MIGRATION = "20260801040000_slug_event_login_names.sql";
 const HOST_TRANSITION_MIGRATION = "20260906000000_add_host_transition_timing.sql";
 const HOST_TRANSITION_DEFAULT_MIGRATION =
   "20260906010000_default_host_transition_one_minute.sql";
+const MCP_MIGRATION = "20261213000000_mcp_connector.sql";
 const VALIDATOR = fileURLToPath(
   new URL("../../supabase/validate_event_controller_database.sql", import.meta.url),
 );
@@ -52,7 +53,7 @@ describe("the complete migration history", () => {
     // first failure, so reaching this point is the assertion. Named explicitly
     // because it is the check that guards against an unrunnable migration.
     const files = migrationFiles();
-    expect(files.at(-1)).toBe(HOST_TRANSITION_DEFAULT_MIGRATION);
+    expect(files.at(-1)).toBe(MCP_MIGRATION);
     expect(files).toEqual([...files].sort());
 
     const tables = await rows<{ table_name: string }>(
@@ -69,6 +70,11 @@ describe("the complete migration history", () => {
       "event_runtime",
       "event_sessions",
       "events",
+      "mcp_auth_codes",
+      "mcp_connections",
+      "mcp_event_grants",
+      "mcp_oauth_clients",
+      "mcp_tokens",
       "speakers",
     ]);
   });
@@ -89,7 +95,7 @@ describe("the complete migration history", () => {
       create schema if not exists supabase_migrations;
       create table if not exists supabase_migrations.schema_migrations (version text primary key);
       insert into supabase_migrations.schema_migrations (version)
-      values ('20260906010000') on conflict do nothing;
+      values ('20261213000000') on conflict do nothing;
     `);
     const report = await rows<{ area: string; status: string; details: string }>(
       db,
@@ -200,6 +206,13 @@ describe("teams are gone from the final schema", () => {
       { table_name: "event_invites", references: "events" },
       { table_name: "event_runtime", references: "events" },
       { table_name: "event_sessions", references: "events" },
+      { table_name: "mcp_auth_codes", references: "mcp_connections" },
+      { table_name: "mcp_auth_codes", references: "mcp_oauth_clients" },
+      { table_name: "mcp_connections", references: "mcp_oauth_clients" },
+      { table_name: "mcp_event_grants", references: "event_sessions" },
+      { table_name: "mcp_event_grants", references: "events" },
+      { table_name: "mcp_event_grants", references: "mcp_connections" },
+      { table_name: "mcp_tokens", references: "mcp_connections" },
       { table_name: "speakers", references: "agenda_items" },
     ]);
   });
@@ -357,6 +370,7 @@ describe("existing-row safety", () => {
       LOGIN_NAME_SLUG_MIGRATION,
       HOST_TRANSITION_MIGRATION,
       HOST_TRANSITION_DEFAULT_MIGRATION,
+      MCP_MIGRATION,
     ].includes(name))) {
       await legacy.exec(readMigration(file));
     }
@@ -412,6 +426,7 @@ describe("existing-row safety", () => {
       LOGIN_NAME_SLUG_MIGRATION,
       HOST_TRANSITION_MIGRATION,
       HOST_TRANSITION_DEFAULT_MIGRATION,
+      MCP_MIGRATION,
     ].includes(name))) {
       await legacy.exec(readMigration(file));
     }

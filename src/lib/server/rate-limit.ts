@@ -18,7 +18,7 @@ import { supabaseAdmin } from "@/lib/server/supabase-admin";
  * the small space of possible addresses.
  */
 
-export type RateLimitScope = "login" | "create" | "invite";
+export type RateLimitScope = "login" | "create" | "invite" | "register" | "name_check";
 
 type Budget = { windowSeconds: number; maxAttempts: number };
 
@@ -29,6 +29,10 @@ const BUDGETS: Record<RateLimitScope, Budget> = {
   create: { windowSeconds: 60 * 60, maxAttempts: 20 },
   /* Tokens are unguessable; this limits database work rather than token guessing. */
   invite: { windowSeconds: 15 * 60, maxAttempts: 20 },
+  /* MCP client registration is public, and each one is a stored row. */
+  register: { windowSeconds: 60 * 60, maxAttempts: 20 },
+  /* Checking whether an event login name is free, from the MCP connector. */
+  name_check: { windowSeconds: 15 * 60, maxAttempts: 60 },
 };
 
 /**

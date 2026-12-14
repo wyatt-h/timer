@@ -2,7 +2,7 @@
  * Timer database validator
  *
  * Run this entire file in Supabase Dashboard -> SQL Editor after applying
- * 20260906010000_default_host_transition_one_minute.sql.
+ * 20261213000000_mcp_connector.sql.
  *
  * READ-ONLY: this script creates, changes, and deletes nothing. It returns one
  * result table. The SUMMARY row must be PASS and every other row should be PASS.
@@ -19,6 +19,11 @@ expected_tables(table_name) as (
     ('event_runtime'),
     ('event_sessions'),
     ('events'),
+    ('mcp_auth_codes'),
+    ('mcp_connections'),
+    ('mcp_event_grants'),
+    ('mcp_oauth_clients'),
+    ('mcp_tokens'),
     ('speakers')
 ),
 actual_tables(table_name) as (
@@ -69,6 +74,28 @@ expected_columns(table_name, column_name, data_type, udt_name, is_nullable) as (
     ('speakers', 'order_index', 'integer', 'int4', 'NO'),
     ('speakers', 'created_at', 'timestamp with time zone', 'timestamptz', 'NO'),
     ('speakers', 'sound_muted', 'boolean', 'bool', 'YES'),
+    ('mcp_oauth_clients', 'id', 'uuid', 'uuid', 'NO'),
+    ('mcp_oauth_clients', 'client_name', 'text', 'text', 'NO'),
+    ('mcp_oauth_clients', 'redirect_uris', 'ARRAY', '_text', 'NO'),
+    ('mcp_oauth_clients', 'created_at', 'timestamp with time zone', 'timestamptz', 'NO'),
+    ('mcp_connections', 'id', 'uuid', 'uuid', 'NO'),
+    ('mcp_connections', 'client_id', 'uuid', 'uuid', 'NO'),
+    ('mcp_connections', 'created_at', 'timestamp with time zone', 'timestamptz', 'NO'),
+    ('mcp_connections', 'last_used_at', 'timestamp with time zone', 'timestamptz', 'NO'),
+    ('mcp_auth_codes', 'code_hash', 'text', 'text', 'NO'),
+    ('mcp_auth_codes', 'connection_id', 'uuid', 'uuid', 'NO'),
+    ('mcp_auth_codes', 'client_id', 'uuid', 'uuid', 'NO'),
+    ('mcp_auth_codes', 'redirect_uri', 'text', 'text', 'NO'),
+    ('mcp_auth_codes', 'code_challenge', 'text', 'text', 'NO'),
+    ('mcp_auth_codes', 'expires_at', 'timestamp with time zone', 'timestamptz', 'NO'),
+    ('mcp_tokens', 'token_hash', 'text', 'text', 'NO'),
+    ('mcp_tokens', 'connection_id', 'uuid', 'uuid', 'NO'),
+    ('mcp_tokens', 'kind', 'text', 'text', 'NO'),
+    ('mcp_tokens', 'expires_at', 'timestamp with time zone', 'timestamptz', 'NO'),
+    ('mcp_event_grants', 'connection_id', 'uuid', 'uuid', 'NO'),
+    ('mcp_event_grants', 'event_id', 'uuid', 'uuid', 'NO'),
+    ('mcp_event_grants', 'session_token_hash', 'text', 'text', 'NO'),
+    ('mcp_event_grants', 'created_at', 'timestamp with time zone', 'timestamptz', 'NO'),
 
     ('event_runtime', 'event_id', 'uuid', 'uuid', 'NO'),
     ('event_runtime', 'status', 'USER-DEFINED', 'timer_status', 'NO'),
@@ -252,10 +279,10 @@ checks(sort_key, area, check_name, ok, failure_status, details) as (
     exists (
       select 1
       from supabase_migrations.schema_migrations
-      where version = '20260906010000'
+      where version = '20261213000000'
     ),
     'FAIL',
-    'Expected version 20260906010000 in supabase_migrations.schema_migrations'
+    'Expected version 20261213000000 in supabase_migrations.schema_migrations'
 
   union all
   select
@@ -335,7 +362,7 @@ checks(sort_key, area, check_name, ok, failure_status, details) as (
   union all
   select
     80, 'schema', 'foreign-key ownership chain is exact and cascading',
-    (select count(*) = 6
+    (select count(*) = 13
      from pg_constraint c
      join pg_class child on child.oid = c.conrelid
      join pg_namespace n on n.oid = child.relnamespace
@@ -345,9 +372,13 @@ checks(sort_key, area, check_name, ok, failure_status, details) as (
       and exists (select 1 from pg_constraint where conname = 'event_runtime_event_id_fkey' and confdeltype = 'c')
       and exists (select 1 from pg_constraint where conname = 'event_access_event_id_fkey' and confdeltype = 'c')
       and exists (select 1 from pg_constraint where conname = 'event_sessions_event_id_fkey' and confdeltype = 'c')
-      and exists (select 1 from pg_constraint where conname = 'event_invites_event_id_fkey' and confdeltype = 'c'),
+      and exists (select 1 from pg_constraint where conname = 'event_invites_event_id_fkey' and confdeltype = 'c')
+      and (select bool_and(c.confdeltype = 'c')
+           from pg_constraint c
+           join pg_class child on child.oid = c.conrelid
+           where c.contype = 'f' and child.relname like 'mcp\_%'),
     'FAIL',
-    'Expected six ON DELETE CASCADE foreign keys and no others in public'
+    'Expected thirteen ON DELETE CASCADE foreign keys and no others in public'
 
   union all
   select
@@ -454,14 +485,14 @@ checks(sort_key, area, check_name, ok, failure_status, details) as (
   union all
   select
     200, 'security', 'RLS is enabled on every application table',
-    (select count(*) = 8 and bool_and(c.relrowsecurity)
+    (select count(*) = 13 and bool_and(c.relrowsecurity)
      from pg_class c
      join pg_namespace n on n.oid = c.relnamespace
      where n.nspname = 'public'
        and c.relkind = 'r'
        and c.relname in (select table_name from expected_tables)),
     'FAIL',
-    'All eight application tables must have row-level security enabled'
+    'All thirteen application tables must have row-level security enabled'
 
   union all
   select
