@@ -32,6 +32,16 @@ const zh = {
   "New event": "新建活动",
   "Import from CSV": "从 CSV 导入",
   "On this device": "此设备上的活动",
+  "Use Timer from Claude": "在 Claude 中使用 Timer",
+  "Add Timer to Claude as a connector, then create events, build the agenda and run the clock by chatting.":
+    "将 Timer 添加为 Claude 的连接器，即可通过对话创建活动、编排议程并控制计时。",
+  "Connector link": "连接器链接",
+  Copy: "复制",
+  "Connector link copied": "已复制连接器链接",
+  "This browser could not copy the link. Select it and copy it by hand.": "此浏览器无法复制链接，请手动选择并复制。",
+  "In Claude, open Settings, then Connectors.": "在 Claude 中打开“设置”，然后进入“连接器”。",
+  "Choose Add custom connector and paste this link.": "选择“添加自定义连接器”，然后粘贴此链接。",
+  "Press Connect. Signing in to an event there is optional.": "点击“连接”。在连接页登录活动是可选的。",
 
   // Product guide
   "Skip to guide": "跳到指南",

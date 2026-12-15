@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ContextHelp } from "@/components/context-help";
 import { BrandMark } from "@/components/brand-mark";
+import { ClaudeConnectHint } from "@/components/mcp/claude-connect-hint";
 import { Button } from "@/components/ui/button";
 import { ImportDialog } from "@/components/import-dialog";
 import { SiteFooter } from "@/components/site-footer";
@@ -168,6 +169,8 @@ export default function Home() {
               </ul>
             </section>
           )}
+
+          <ClaudeConnectHint className="mt-6" />
         </div>
       </section>
 
